@@ -1,0 +1,56 @@
+{
+  "format": "betterfl-rules",
+  "schema": 1,
+  "scope": "mcp-bridge-serum2",
+  "title": "Serum 2",
+  "version": "2026.11.17",
+  "rules": [
+    {
+      "id": "serum.808_octave",
+      "topic": "presets",
+      "instruction": true,
+      "short": "'808 - Drill' and some 808s sound an octave low: write them +12 or check the fundamental.",
+      "text": "'808 - Drill' (and some other 808 presets) sound an octave below the written note: write 808 notes an octave higher, or check the fundamental before placing them.",
+      "tools": ["fl_serum_preset_load", "fl_serum_recipe"],
+      "values": {"octave_up_presets": ["808 - Drill"]}
+    },
+    {
+      "id": "serum.octave_presets",
+      "topic": "presets",
+      "instruction": true,
+      "short": "'LD - Vintage Octaves' / 'BR - Bright Octaves Synth Brass' add an octave: don't layer +12.",
+      "text": "'LD - Vintage Octaves' and 'BR - Bright Octaves Synth Brass' already add an octave: do not layer them +12 or they get far too high.",
+      "tools": ["fl_serum_preset_load"],
+      "values": {"presets": ["LD - Vintage Octaves", "BR - Bright Octaves Synth Brass"]}
+    },
+    {
+      "id": "serum.808_glide",
+      "topic": "808",
+      "instruction": true,
+      "short": "808 glides: Mono+Legato+Porta ~{porta_ms} ms, overlapping notes (fl_serum_glide).",
+      "text": "808 glides need Mono + Legato + Porta Time (about {porta_ms} ms) and overlapping notes; set the same porta on every layered 808 (fl_serum_glide).",
+      "tools": ["fl_serum_glide", "fl_serum_recipe", "fl_serum_set"],
+      "values": {"porta_ms": 200}
+    },
+    {
+      "id": "serum.sub_layer",
+      "topic": "bass",
+      "text": "Mid-heavy bass presets like 'BA - Neon Drive' or 'BA - Eighty' need a sub layer (e.g. 'BA - Analog Classics 1' or 'BA - Sub Sustain - Low') kept above about {floor_hz} Hz; every bass needs a sub.",
+      "tools": ["fl_serum_preset_load"],
+      "values": {"floor_hz": 60, "mid_heavy": ["BA - Neon Drive", "BA - Eighty"], "sub_presets": ["BA - Analog Classics 1", "BA - Sub Sustain - Low"]}
+    },
+    {
+      "id": "serum.noisy_pads",
+      "topic": "pads",
+      "text": "Noisy pads ('PD - CreepySoundscapePad', 'PD - Airy Chant', 'BL - Ambient Ice Cave Bell Pad') can be too noisy in dense mixes: thin them out or pick a cleaner pad.",
+      "tools": ["fl_serum_preset_load"],
+      "values": {"presets": ["PD - CreepySoundscapePad", "PD - Airy Chant", "BL - Ambient Ice Cave Bell Pad"]}
+    },
+    {
+      "id": "serum.stop_before_preset",
+      "topic": "workflow",
+      "text": "Serum ignores preset loads while FL plays: stop playback first.",
+      "tools": ["fl_serum_preset_load"]
+    }
+  ]
+}

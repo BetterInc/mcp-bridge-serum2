@@ -233,6 +233,32 @@ def cmd_serum_recipe(args):
     return result
 
 
+def _rule(rule_id, key, default):
+    """A number from this extension's rules (data/rules.json with the user's override); default with an
+    older BetterFL Bridge that has no rules."""
+    getter = getattr(api, "rule_value", None)
+    try:
+        return getter(rule_id, key, default) if getter else default
+    except Exception:
+        return default
+
+
+def cmd_serum_glide(args):
+    """808 glide on a Serum 2 channel: Mono + Legato + Porta Time (rule serum.808_glide, default 200 ms)."""
+    if not args.get("_continue"):
+        ms = args.get("porta_ms")
+        ms = float(_rule("serum.808_glide", "porta_ms", 200) if ms is None else ms)
+        if not 0 <= ms <= 5000:
+            raise ValueError("porta_ms must be 0..5000")
+        args = dict(args, values={"Mono Toggle": "On", "Legato": "On", "Porta Time": f"{ms:.1f} ms"})
+        api.step["porta_ms"] = ms
+    result = cmd_serum_set(args)
+    if result.get("done"):
+        result["porta_ms"] = api.step.get("porta_ms")
+        result["note"] = "write overlapping notes for the glides; use the same porta on layered 808s"
+    return result
+
+
 def cmd_selftest_codec(_):
     """Self-test of the Serum state codec inside FL: native zstd, md5, CBOR round trip."""
     n = api.native
@@ -481,6 +507,9 @@ def register(core):
              "'Filter 1 Freq': '220 Hz', 'Env 1 Decay': '140 ms', 'Sub Level': '60%', 'A Unison': 3, "
              "'Env 1 Sustain': '-inf'}. Names are case-insensitive. Returns what Serum now displays.",
              {"channel": {"type": "integer"}, "values": {"type": "object"}}, ["values"], stepped=True)
+    api.tool("fl_serum_glide", cmd_serum_glide, "808 glide on a Serum 2 channel: Mono + Legato + Porta Time "
+             "(porta_ms, default from the rule serum.808_glide, 200 ms). Write overlapping notes for the slides.",
+             {"channel": {"type": "integer"}, "porta_ms": {"type": "number"}}, [], stepped=True)
     api.tool("fl_serum_recipes", cmd_serum_recipes, "List built-in Serum 2 sound recipes per genre (techno, house, "
              "tech_house, drum_and_bass, dubstep, trap, hip_hop, future_bass, trance, pop_edm).", {}, [])
     api.tool("fl_serum_recipe", cmd_serum_recipe, "Program a Serum 2 channel from a genre recipe (part 'bass' or "

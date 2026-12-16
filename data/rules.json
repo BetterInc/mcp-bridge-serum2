@@ -1,56 +1,147 @@
 {
   "format": "betterfl-rules",
-  "schema": 1,
+  "schema": 2,
   "scope": "mcp-bridge-serum2",
   "title": "Serum 2",
-  "version": "2026.11.17",
+  "version": "2026.12.16",
   "rules": [
     {
       "id": "serum.808_octave",
+      "kind": "fact",
       "topic": "presets",
       "instruction": true,
       "short": "'808 - Drill' and some 808s sound an octave low: write them +12 or check the fundamental.",
       "text": "'808 - Drill' (and some other 808 presets) sound an octave below the written note: write 808 notes an octave higher, or check the fundamental before placing them.",
-      "tools": ["fl_serum_preset_load", "fl_serum_recipe"],
-      "values": {"octave_up_presets": ["808 - Drill"]}
+      "tools": [
+        "fl_serum_preset_load",
+        "fl_serum_recipe"
+      ],
+      "values": {
+        "octave_up_presets": [
+          "808 - Drill"
+        ]
+      }
     },
     {
       "id": "serum.octave_presets",
+      "kind": "fact",
       "topic": "presets",
       "instruction": true,
       "short": "'LD - Vintage Octaves' / 'BR - Bright Octaves Synth Brass' add an octave: don't layer +12.",
       "text": "'LD - Vintage Octaves' and 'BR - Bright Octaves Synth Brass' already add an octave: do not layer them +12 or they get far too high.",
-      "tools": ["fl_serum_preset_load"],
-      "values": {"presets": ["LD - Vintage Octaves", "BR - Bright Octaves Synth Brass"]}
+      "tools": [
+        "fl_serum_preset_load"
+      ],
+      "values": {
+        "presets": [
+          "LD - Vintage Octaves",
+          "BR - Bright Octaves Synth Brass"
+        ]
+      }
     },
     {
       "id": "serum.808_glide",
+      "kind": "style",
       "topic": "808",
       "instruction": true,
       "short": "808 glides: Mono+Legato+Porta ~{porta_ms} ms, overlapping notes (fl_serum_glide).",
       "text": "808 glides need Mono + Legato + Porta Time (about {porta_ms} ms) and overlapping notes; set the same porta on every layered 808 (fl_serum_glide).",
-      "tools": ["fl_serum_glide", "fl_serum_recipe", "fl_serum_set"],
-      "values": {"porta_ms": 200}
+      "tools": [
+        "fl_serum_glide",
+        "fl_serum_recipe",
+        "fl_serum_set"
+      ],
+      "values": {
+        "porta_ms": 200
+      }
     },
     {
       "id": "serum.sub_layer",
+      "kind": "style",
       "topic": "bass",
       "text": "Mid-heavy bass presets like 'BA - Neon Drive' or 'BA - Eighty' need a sub layer (e.g. 'BA - Analog Classics 1' or 'BA - Sub Sustain - Low') kept above about {floor_hz} Hz; every bass needs a sub.",
-      "tools": ["fl_serum_preset_load"],
-      "values": {"floor_hz": 60, "mid_heavy": ["BA - Neon Drive", "BA - Eighty"], "sub_presets": ["BA - Analog Classics 1", "BA - Sub Sustain - Low"]}
+      "tools": [
+        "fl_serum_preset_load"
+      ],
+      "values": {
+        "floor_hz": 60,
+        "mid_heavy": [
+          "BA - Neon Drive",
+          "BA - Eighty"
+        ],
+        "sub_presets": [
+          "BA - Analog Classics 1",
+          "BA - Sub Sustain - Low"
+        ]
+      }
     },
     {
       "id": "serum.noisy_pads",
+      "kind": "style",
       "topic": "pads",
       "text": "Noisy pads ('PD - CreepySoundscapePad', 'PD - Airy Chant', 'BL - Ambient Ice Cave Bell Pad') can be too noisy in dense mixes: thin them out or pick a cleaner pad.",
-      "tools": ["fl_serum_preset_load"],
-      "values": {"presets": ["PD - CreepySoundscapePad", "PD - Airy Chant", "BL - Ambient Ice Cave Bell Pad"]}
+      "tools": [
+        "fl_serum_preset_load"
+      ],
+      "values": {
+        "presets": [
+          "PD - CreepySoundscapePad",
+          "PD - Airy Chant",
+          "BL - Ambient Ice Cave Bell Pad"
+        ]
+      }
     },
     {
       "id": "serum.stop_before_preset",
+      "kind": "fact",
       "topic": "workflow",
       "text": "Serum ignores preset loads while FL plays: stop playback first.",
-      "tools": ["fl_serum_preset_load"]
+      "tools": [
+        "fl_serum_preset_load"
+      ]
+    },
+    {
+      "id": "serum.hardstyle_screech",
+      "kind": "style",
+      "topic": "screech",
+      "instruction": true,
+      "short": "Hardstyle screech: start from fl_serum_recipe genre hardstyle part screech_yelp or screech_talk, not a plain saw.",
+      "text": "A hardstyle or rawstyle screech is not a detuned saw with a low-pass. Build: oscillator A warped by FM from B; a comb, flanger or formant filter moved by an envelope or LFO; EQ with the lows cut at {low_cut_hz} Hz and a big boost at 2-4 kHz before the distortion; Zero-Square distortion at {drive}%; then multiband compression {ratio}:1; then EQ again. Pitch bend range {bend} semitones, pitch moves on every note, mono, short notes with hard gaps. Start from fl_serum_recipe genre 'hardstyle'.",
+      "tools": [
+        "fl_serum_recipe",
+        "fl_serum_set",
+        "fl_serum_state_set"
+      ],
+      "values": {
+        "low_cut_hz": 250,
+        "drive": 100,
+        "ratio": 4,
+        "bend": 24
+      }
+    },
+    {
+      "id": "serum.hardstyle_screech_mix",
+      "kind": "style",
+      "topic": "screech",
+      "text": "Screech in the mix: about as loud as the kick (RMS; a screech 10 dB under it is not heard), nothing below 200 Hz, short bright reverb, ducked on the kick. Energy is spread evenly from 400 Hz to 10 kHz. Use two different screeches that answer the lead in its gaps or play the melody's outline.",
+      "tools": [
+        "fl_serum_recipe",
+        "fl_sidechain"
+      ],
+      "values": {
+        "low_cut_hz": 200
+      }
+    },
+    {
+      "id": "serum.fxp_presets",
+      "kind": "fact",
+      "topic": "presets",
+      "text": "Serum 1 presets (.fxp) load into a Serum 1 (VST3) channel with fl_serum_preset_load: add the instrument 'Serum' first. They do not load into Serum 2.",
+      "tools": [
+        "fl_serum_preset_load",
+        "fl_serum_presets"
+      ],
+      "values": {}
     }
   ]
 }

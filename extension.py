@@ -210,6 +210,17 @@ def cmd_serum_recipes(_):
             for g, v in d.items() if not g.startswith("_")}
 
 
+def _load_recipe_state(args, sections):
+    """Load a recipe's patch sections (wavetables, mod matrix, FX rack); other mod slots are cleared."""
+    index = api.plugin_channel(args, "Serum 2")
+    inner, meta, patch = _serum_read(index)
+    for k in patch:
+        if k.startswith("ModSlot") and k not in sections:
+            patch[k] = {"plainParams": {}}
+    patch.update(json.loads(json.dumps(sections)))
+    _serum_write(index, inner, meta, patch)
+
+
 def cmd_serum_recipe(args):
     """Apply a genre recipe (e.g. techno/bass) to a Serum 2 channel; returns its pattern and notes."""
     recipes = _recipes()
@@ -226,6 +237,8 @@ def cmd_serum_recipe(args):
     else:
         values = dict(recipe["params"])
         values.update(args.get("overrides") or {})
+        if recipe.get("state"):
+            _load_recipe_state(args, recipe["state"])
         result = cmd_serum_set(dict(args, values=values))
     if result.get("done"):
         result.update(name=recipe.get("name"), not_a_parameter=recipe.get("not_a_parameter"),
@@ -367,9 +380,46 @@ def _serum_named_sources(patch):
             v["sourceName"] = SERUM_SOURCES[code - 1] if 0 < code <= len(SERUM_SOURCES) else None
 
 
+def _fxp_dir():
+    """Serum 1's preset folder (Documents/Xfer/Serum Presets/Presets), or ''."""
+    import os
+    docs = api.known_folder("documents")
+    root = os.path.normpath(os.path.join(docs, "Xfer", "Serum Presets", "Presets")) if docs else ""
+    return root if root and api.list_files(root, ".fxp", 1) else ""
+
+
+def _fxp_chunk(data):
+    """(preset name, Serum's chunk) of a Serum 1 .fxp: a VST2 'FPCh' program whose opaque chunk is
+    byte for byte the processor state of the Serum 1 VST3."""
+    import struct
+    if len(data) < 60 or data[:4] != b"CcnK" or data[8:12] != b"FPCh":
+        raise ValueError("not a VST2 preset with a plugin chunk (.fxp)")
+    if data[16:20] != b"XfsX":
+        raise ValueError(f"this .fxp belongs to another plugin ({data[16:20]!r}), not to Serum")
+    size = struct.unpack(">I", data[56:60])[0]
+    chunk = data[60:60 + size]
+    if len(chunk) != size or chunk[:1] != b"\x78":
+        raise ValueError("the .fxp is damaged or cut off")
+    return data[28:56].split(b"\0")[0].decode("latin-1").strip(), chunk
+
+
+def _load_fxp(args, path):
+    """Hand a Serum 1 preset to a running Serum 1 (VST3)."""
+    data = api.read_file(path)
+    if not data:
+        raise RuntimeError(f"cannot read {path}")
+    name, chunk = _fxp_chunk(data)
+    index = api.plugin_channel(args, "Serum")
+    inner = api.plugin_state_sections(index)
+    if not any(t == 3 for t, _ in inner):
+        raise RuntimeError("this Serum has no VST3 state; use the VST3 version of Serum")
+    api.plugin_state_load(index, [[t, chunk if t == 3 else d] for t, d in inner])
+    return {"channel": index, "preset": path, "name": name, "plugin": "Serum"}
+
+
 def _find_preset(name):
     n = api.native
-    if name.lower().endswith(".serumpreset") and ("\\" in name or "/" in name):
+    if name.lower().endswith((".serumpreset", ".fxp")) and ("\\" in name or "/" in name):
         return name
     root = _presets_dir()
     if not root:
@@ -386,11 +436,13 @@ def _find_preset(name):
 
 def cmd_serum_preset_load(args):
     """Load a .SerumPreset (by name or path) into a running Serum 2 instance."""
-    index = api.plugin_channel(args, "Serum 2")
     n = api.native
     if not str(args.get("preset") or "").strip():
         raise ValueError("preset is required: a preset name like '808 - Diesel' or a full .SerumPreset path")
     path = _find_preset(str(args["preset"]))
+    if path.lower().endswith(".fxp"):
+        return _load_fxp(args, path)
+    index = api.plugin_channel(args, "Serum 2")
     data = api.read_file(path)
     if not data:
         raise RuntimeError(f"cannot read {path}")
@@ -418,7 +470,13 @@ def cmd_serum_presets(args):
     want = "".join(str(args.get("query", "")).lower().split())
     files = [f for f in n.list_files(root, ".SerumPreset", 100000)
              if want in "".join(f.lower().split())] if root else []
-    return {"root": root, "count": len(files), "presets": [f[len(root) + 1:] for f in files[:200]]}
+    out = {"root": root, "count": len(files), "presets": [f[len(root) + 1:] for f in files[:200]]}
+    root1 = _fxp_dir()
+    old = [f for f in n.list_files(root1, ".fxp", 100000) if want in "".join(f.lower().split())] if root1 else []
+    if old:
+        out["serum1"] = {"count": len(old), "presets": old[:100],
+                         "note": "Serum 1 presets: pass the full path to fl_serum_preset_load with a 'Serum' channel"}
+    return out
 
 def cmd_serum_state(args):
     """Read the running Serum 2's full state: overview, or the given sections as JSON."""
@@ -482,7 +540,8 @@ def register(core):
     global api
     api = core
     api.tool("fl_serum_preset_load", cmd_serum_preset_load, "Load a Serum 2 preset (.SerumPreset name like "
-             "'808 - Diesel', or a full path) into the running Serum 2 on a channel.",
+             "'808 - Diesel', or a full path) into the running Serum 2 on a channel; or a Serum 1 preset "
+             "(full .fxp path) into a Serum 1 (VST3) channel.",
              {"channel": {"type": "integer"}, "preset": {"type": "string"}}, ["preset"])
     api.tool("fl_serum_presets", cmd_serum_presets, "List Serum 2 presets (factory and user) whose path contains "
              "the query.", {"query": {"type": "string"}}, [])
@@ -511,9 +570,9 @@ def register(core):
              "(porta_ms, default from the rule serum.808_glide, 200 ms). Write overlapping notes for the slides.",
              {"channel": {"type": "integer"}, "porta_ms": {"type": "number"}}, [], stepped=True)
     api.tool("fl_serum_recipes", cmd_serum_recipes, "List built-in Serum 2 sound recipes per genre (techno, house, "
-             "tech_house, drum_and_bass, dubstep, trap, hip_hop, future_bass, trance, pop_edm).", {}, [])
+             "tech_house, drum_and_bass, dubstep, trap, hip_hop, future_bass, trance, pop_edm, hardstyle).", {}, [])
     api.tool("fl_serum_recipe", cmd_serum_recipe, "Program a Serum 2 channel from a genre recipe (part 'bass' or "
-             "'lead_or_pad'), with optional overrides like fl_serum_set values. Returns the recipe's "
+             "'lead_or_pad'; hardstyle: 'screech_yelp' or 'screech_talk'), with optional overrides like fl_serum_set values. Returns the recipe's "
              "MIDI pattern (beats, semitones from root_midi) and suggested mixer FX.",
              {"channel": {"type": "integer"}, "genre": {"type": "string"}, "part": {"type": "string"},
              "overrides": {"type": "object"}}, ["genre"], stepped=True)

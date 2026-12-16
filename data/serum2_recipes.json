@@ -4,6 +4,7 @@
     "target": "Serum 2 (VST3) as exposed by FL Studio 2026 plugin parameters; names verified against docs/serum2/params.json",
     "value_format": "Values are FL display strings (real units). The bridge resolves each by sweeping the parameter's normalized value and matching FL's display text (e.g. 'Filter 1 Freq' -> '180 Hz', 'A Octave' -> '-1 oct', 'A Level' -> '75%' matches '75% [-5.0 dB]'). Plain numbers (e.g. unison 7) match the leading number of the display text.",
     "notes_format": "pattern.notes = [[beat, length_beats, semitones_from_root, velocity], ...] over pattern.bars; root_midi is standard MIDI (33 = A1 = 55 Hz; FL's piano roll shows it one octave higher, as 'A2').",
+    "state_format": "A recipe may carry 'state': whole sections of Serum 2's patch (wavetables, mod matrix, FX rack) that are loaded before 'params'; mod slots the recipe does not use are cleared.",
     "not_settable": "Serum 2 does NOT expose modulation-matrix source/destination (only 'Mod N Amount'/'Mod N Out' of slots that already exist in the loaded preset), oscillator wavetable choice, LFO shapes, or FX types (only generic 'FX Bus N Param k'). Those are listed under not_a_parameter. Modulation the bridge must recreate is given under host_automation (FL automation clips on a Serum parameter, e.g. a tempo-synced LFO on 'Filter 1 Freq'), and FX under mixer_fx (FL native plugins on the channel's mixer insert).",
     "init_assumption": "Start from Serum 2's default init patch (Osc A = basic saw wavetable). Recipes set every relevant parameter explicitly so the previous state does not leak in: disable what is not used ('B Enable','C Enable','Noise Enable','Sub Enable' = 'Off')."
   },
@@ -557,5 +558,78 @@
       "https://www.syntorial.com/tutorials/crafting-the-supersaw-edm-dance-synth-lead-a-step-by-step-guide",
       "https://ask.audio/articles/how-to-create-big-layered-leads-for-edm-productions"
     ]
+  },
+  "hardstyle": {
+    "tempo": [150, 160],
+    "key_hint": "minor; A, F, G and E minor are common. The kick tail is the bass, so a screech has no lows.",
+    "screech_yelp": {
+      "name": "Hardstyle screech: yelp (FM saw, comb filter, pitch jumps up and back)",
+      "params": {"Mono Toggle": "On", "Bend Up": "24 semitones"},
+      "state": {
+        "Oscillator0": {"GranularOsc0": {"plainParams": {}}, "MultiSampleOsc0": {"plainParams": {}}, "SampleOsc0": {"plainParams": {}}, "SpectralOsc0": {"plainParams": {}}, "WTOsc0": {"flex": {}, "numChannels": 1, "numFrames": 524288, "plainParams": {"kParamWarp": 0.22, "kParamWarpMenu": "kFM_OSC"}, "relativePathToWT": "Analog/MB Saw.wav", "sampleRate": 44100}, "plainParams": {"kParamDetune": 0.24502, "kParamUnison": 5.0}},
+        "Oscillator1": {"GranularOsc1": {"plainParams": {}}, "MultiSampleOsc1": {"plainParams": {}}, "SampleOsc1": {"plainParams": {}}, "SpectralOsc1": {"plainParams": {}}, "WTOsc1": {"flex": {}, "numChannels": 1, "numFrames": 18432, "plainParams": {}, "relativePathToWT": "S2 Tables/Default Shapes.wav", "sampleRate": 44100}, "plainParams": {"kParamEnable": 1.0, "kParamOctave": 1.0, "kParamVolume": 3.7253e-09}},
+        "Oscillator2": {"GranularOsc2": {"plainParams": {}}, "MultiSampleOsc2": {"plainParams": {}}, "SampleOsc2": {"plainParams": {}}, "SpectralOsc2": {"plainParams": {}}, "WTOsc2": {"flex": {}, "numChannels": 1, "numFrames": 18432, "plainParams": {}, "relativePathToWT": "S2 Tables/Default Shapes.wav", "sampleRate": 44100}, "plainParams": {}},
+        "Oscillator3": {"NoiseOsc3": {"detuneFactor": 0.47582, "numChannels": 1, "numFrames": 78241, "plainParams": {}, "relativePathToNoiseSample": "Organics/AC hum1.wav", "sampleRate": 44100}, "plainParams": {}},
+        "Oscillator4": {"SubOsc4": {"plainParams": {}}, "plainParams": {}},
+        "VoiceFilter0": {"plainParams": {"kParamEnable": 1.0, "kParamFreq": 0.4, "kParamReso": 45.0, "kParamType": "CombP", "kParamWet": 70.0}},
+        "VoiceFilter1": {"plainParams": {}},
+        "Env0": {"plainParams": {"kParamAttack": 0.00095062, "kParamCurve1": 50.0, "kParamCurve2": 66.6, "kParamCurve3": 66.6, "kParamRelease": 0.011504}},
+        "Env1": {"plainParams": {"kParamAttack": 0.084534, "kParamCurve1": 50.0, "kParamCurve2": 66.6, "kParamCurve3": 66.6, "kParamDecay": 0.14954, "kParamSustain": 0.5}},
+        "LFO0": {"curveData": {}, "pathData": {}, "plainParams": {}},
+        "Global0": {"plainParams": {"kParamBendRangeUp": 24.0, "kParamMasterVolume": 0.35406, "kParamMonoToggle": 1.0, "kParamPortamentoTime": 0.05952}},
+        "VoicePanel0": {"plainParams": {}},
+        "FXRack0": {"FX": [{"FXEQ": {"plainParams": {"kParamFreq1": 250.0, "kParamFreq2": 1800.0, "kParamGain2": 12.0, "kParamReso1": 45.0, "kParamReso2": 45.0, "kParamType1": 2.0}}, "type": 7}, {"FXDistortion": {"plainParams": {"kParamDrive": 100.0, "kParamMode": "kZeroSquare"}}, "flex": [{}, {}], "type": 0}, {"FXComp": {"plainParams": {"kParamAttack": 20.0, "kParamMakeup": 6.0, "kParamMultiband": 1.0, "kParamRatio": 4.0, "kParamRelease": 60.0, "kParamThresh": 0.45}}, "type": 5}, {"FXEQ": {"plainParams": {"kParamFreq1": 260.0, "kParamFreq2": 2600.0, "kParamGain2": 6.0, "kParamReso1": 45.0, "kParamReso2": 45.0, "kParamType1": 2.0}}, "type": 7}], "plainParams": {}},
+        "FXRack1": {"FX": [], "plainParams": {}},
+        "FXRack2": {"FX": [], "plainParams": {}},
+        "RoutingSlot0": {"plainParams": {}},
+        "RoutingSlot1": {"plainParams": {}},
+        "RoutingSlot2": {"plainParams": {}},
+        "RoutingSlot3": {"plainParams": {}},
+        "RoutingSlot4": {"plainParams": {}},
+        "RoutingSlot5": {"plainParams": {}},
+        "RoutingSlot6": {"plainParams": {}},
+        "ModSlot0": {"destModuleID": 0, "destModuleParamID": 6, "destModuleParamName": "kParamCoarsePit", "destModuleTypeString": "Oscillator", "plainParams": {"kParamAmount": 12.0}, "source": [3, 0], "sourceName": "Env 2"},
+        "ModSlot1": {"destModuleID": 1, "destModuleParamID": 6, "destModuleParamName": "kParamCoarsePit", "destModuleTypeString": "Oscillator", "plainParams": {"kParamAmount": 12.0}, "source": [3, 0], "sourceName": "Env 2"},
+        "ModSlot2": {"destModuleID": 0, "destModuleParamID": 3, "destModuleParamName": "kParamFreq", "destModuleTypeString": "VoiceFilter", "plainParams": {"kParamAmount": 30.0}, "source": [3, 0], "sourceName": "Env 2"},
+        "ModSlot3": {"destModuleID": 0, "destModuleParamID": 0, "destModuleParamName": "kParamWarp", "destModuleTypeString": "WTOsc", "plainParams": {"kParamAmount": 20.0}, "source": [3, 0], "sourceName": "Env 2"}
+      },
+      "mixer_fx": [{"plugin": "Fruity Reeverb 2", "intent": "short and bright, low cut on, about 8% wet"}, {"plugin": "Fruity Balance", "intent": "duck on the kick (fl_sidechain); keep the screech about as loud as the kick (RMS)"}],
+      "pattern": {"bars": 1, "root_midi": 57, "notes": [[0, 0.8, 0, 0.8], [1, 0.4, 0, 0.8], [1.5, 0.4, 0, 0.8], [2, 0.8, 3, 0.8], [3, 0.4, 0, 0.8], [3.5, 0.4, -2, 0.8]]}
+    },
+    "screech_talk": {
+      "name": "Hardstyle screech: talking (formant filter moved by an LFO, two distortions)",
+      "params": {"Mono Toggle": "On", "Bend Up": "24 semitones"},
+      "state": {
+        "Oscillator0": {"GranularOsc0": {"plainParams": {}}, "MultiSampleOsc0": {"plainParams": {}}, "SampleOsc0": {"plainParams": {}}, "SpectralOsc0": {"plainParams": {}}, "WTOsc0": {"flex": {}, "numChannels": 1, "numFrames": 524288, "plainParams": {"kParamWarp": 0.15, "kParamWarpMenu": "kFM_OSC"}, "relativePathToWT": "Analog/MB Saw.wav", "sampleRate": 44100}, "plainParams": {"kParamDetune": 0.29501, "kParamUnison": 4.0}},
+        "Oscillator1": {"GranularOsc1": {"plainParams": {}}, "MultiSampleOsc1": {"plainParams": {}}, "SampleOsc1": {"plainParams": {}}, "SpectralOsc1": {"plainParams": {}}, "WTOsc1": {"flex": {}, "numChannels": 1, "numFrames": 524288, "plainParams": {}, "relativePathToWT": "Analog/MB Saw.wav", "sampleRate": 44100}, "plainParams": {"kParamDetune": 0.34504, "kParamEnable": 1.0, "kParamOctave": 0.0, "kParamUnison": 4.0, "kParamVolume": 0.19803}},
+        "Oscillator2": {"GranularOsc2": {"plainParams": {}}, "MultiSampleOsc2": {"plainParams": {}}, "SampleOsc2": {"plainParams": {}}, "SpectralOsc2": {"plainParams": {}}, "WTOsc2": {"flex": {}, "numChannels": 1, "numFrames": 18432, "plainParams": {}, "relativePathToWT": "S2 Tables/Default Shapes.wav", "sampleRate": 44100}, "plainParams": {}},
+        "Oscillator3": {"NoiseOsc3": {"detuneFactor": 0.47582, "numChannels": 1, "numFrames": 78241, "plainParams": {}, "relativePathToNoiseSample": "Organics/AC hum1.wav", "sampleRate": 44100}, "plainParams": {}},
+        "Oscillator4": {"SubOsc4": {"plainParams": {}}, "plainParams": {}},
+        "VoiceFilter0": {"plainParams": {"kParamEnable": 1.0, "kParamFreq": 0.3, "kParamReso": 60.0, "kParamType": "FormantTWO"}},
+        "VoiceFilter1": {"plainParams": {}},
+        "Env0": {"plainParams": {"kParamAttack": 0.00095062, "kParamCurve1": 50.0, "kParamCurve2": 66.6, "kParamCurve3": 66.6, "kParamRelease": 0.011504}},
+        "Env1": {"plainParams": {"kParamAttack": 0.00095062, "kParamCurve1": 50.0, "kParamCurve2": 66.6, "kParamCurve3": 66.6, "kParamDecay": 0.10955, "kParamSustain": 0.5}},
+        "LFO0": {"curveData": {}, "pathData": {}, "plainParams": {"kParamRate": 12.96}},
+        "Global0": {"plainParams": {"kParamBendRangeUp": 24.0, "kParamMasterVolume": 0.35406, "kParamMonoToggle": 1.0, "kParamPortamentoTime": 0.05952}},
+        "VoicePanel0": {"plainParams": {}},
+        "FXRack0": {"FX": [{"FXEQ": {"plainParams": {"kParamFreq1": 220.0, "kParamFreq2": 1500.0, "kParamGain2": 9.0, "kParamReso1": 45.0, "kParamReso2": 45.0, "kParamType1": 2.0}}, "type": 7}, {"FXDistortion": {"plainParams": {"kParamDrive": 90.0, "kParamMode": "kZeroSquare"}}, "flex": [{}, {}], "type": 0}, {"FXFilter": {"plainParams": {"kParamFreq": 0.45, "kParamReso": 35.0, "kParamType": "CombP", "kParamWet": 45.0}}, "type": 8}, {"FXDistortion": {"plainParams": {"kParamDrive": 60.0, "kParamMode": "kDiode1"}}, "flex": [{}, {}], "type": 0}, {"FXComp": {"plainParams": {"kParamAttack": 20.0, "kParamMakeup": 6.0, "kParamMultiband": 1.0, "kParamRatio": 4.0, "kParamRelease": 60.0, "kParamThresh": 0.45}}, "type": 5}, {"FXEQ": {"plainParams": {"kParamFreq1": 240.0, "kParamFreq2": 3000.0, "kParamGain2": 7.0, "kParamReso1": 45.0, "kParamReso2": 45.0, "kParamType1": 2.0}}, "type": 7}], "plainParams": {}},
+        "FXRack1": {"FX": [], "plainParams": {}},
+        "FXRack2": {"FX": [], "plainParams": {}},
+        "RoutingSlot0": {"plainParams": {}},
+        "RoutingSlot1": {"plainParams": {}},
+        "RoutingSlot2": {"plainParams": {}},
+        "RoutingSlot3": {"plainParams": {}},
+        "RoutingSlot4": {"plainParams": {}},
+        "RoutingSlot5": {"plainParams": {}},
+        "RoutingSlot6": {"plainParams": {}},
+        "ModSlot0": {"destModuleID": 0, "destModuleParamID": 6, "destModuleParamName": "kParamCoarsePit", "destModuleTypeString": "Oscillator", "plainParams": {"kParamAmount": 7.0}, "source": [3, 0], "sourceName": "Env 2"},
+        "ModSlot1": {"destModuleID": 1, "destModuleParamID": 6, "destModuleParamName": "kParamCoarsePit", "destModuleTypeString": "Oscillator", "plainParams": {"kParamAmount": 7.0}, "source": [3, 0], "sourceName": "Env 2"},
+        "ModSlot2": {"destModuleID": 0, "destModuleParamID": 3, "destModuleParamName": "kParamFreq", "destModuleTypeString": "VoiceFilter", "plainParams": {"kParamAmount": 55.0}, "source": [6, 0], "sourceName": "LFO 1"},
+        "ModSlot3": {"destModuleID": 0, "destModuleParamID": 0, "destModuleParamName": "kParamWarp", "destModuleTypeString": "WTOsc", "plainParams": {"kParamAmount": 15.0}, "source": [6, 0], "sourceName": "LFO 1"}
+      },
+      "mixer_fx": [{"plugin": "Fruity Reeverb 2", "intent": "short and bright, low cut on, about 8% wet"}, {"plugin": "Fruity Balance", "intent": "duck on the kick (fl_sidechain); keep the screech about as loud as the kick (RMS)"}],
+      "pattern": {"bars": 1, "root_midi": 57, "notes": [[2, 0.45, 0, 0.8], [2.5, 0.45, 12, 0.8], [3, 0.45, 7, 0.8], [3.5, 0.45, 12, 0.8]]}
+    },
+    "sources": ["Own patches. Technique: settings measured across 29 hardcore/hardstyle screech presets (no preset data is included)."]
   }
 }

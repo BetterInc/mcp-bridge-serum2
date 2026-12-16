@@ -9,7 +9,7 @@ inside FL Studio.
 | `fl_serum_set` | Set knobs and switches by displayed value: `{"Filter 1 Freq": "440 Hz", "A Unison": 4}` |
 | `fl_serum_state` | Read the full patch: wavetables, mod matrix, LFO shapes, FX racks, any section as JSON |
 | `fl_serum_state_set` | Change anything in the patch by dotted path; loads it live and reads it back |
-| `fl_serum_presets` / `fl_serum_preset_load` | Search and load `.SerumPreset` files (factory and user) |
+| `fl_serum_presets` / `fl_serum_preset_load` | Search and load `.SerumPreset` files (factory and user); `.fxp` presets load into a Serum 1 (VST3) channel |
 | `fl_serum_recipes` / `fl_serum_recipe` | Genre sound recipes (techno, house, dubstep, trap, ...) |
 
 ## Mod sources

@@ -10,6 +10,7 @@ Two routes into a running Serum 2:
     fl_serum_preset_load).
 """
 import json
+import os
 
 api = None  # ExtensionAPI, set by register()
 
@@ -420,7 +421,13 @@ def _load_fxp(args, path):
 def _find_preset(name):
     n = api.native
     if name.lower().endswith((".serumpreset", ".fxp")) and ("\\" in name or "/" in name):
-        return name
+        if os.path.isabs(name):
+            return name
+        # fl_serum_presets lists paths relative to the preset folder ("Factory\\Bass\\x.SerumPreset")
+        root = _presets_dir()
+        if not root:
+            raise RuntimeError("Serum 2's preset folder (Documents\\Xfer\\Serum 2 Presets\\Presets) was not found")
+        return os.path.join(root, name.replace("/", "\\"))
     root = _presets_dir()
     if not root:
         raise RuntimeError("Serum 2's preset folder (Documents\\Xfer\\Serum 2 Presets\\Presets) was not found")
@@ -431,7 +438,8 @@ def _find_preset(name):
     found = exact or [f for f in files if want in stem(f)]
     if not found:
         raise RuntimeError(f"no Serum 2 preset matching {name!r} in {root}")
-    return sorted(found, key=len)[0]
+    best = sorted(found, key=len)[0]
+    return best if os.path.isabs(best) else os.path.join(root, best)
 
 
 def cmd_serum_preset_load(args):
@@ -547,8 +555,10 @@ def register(core):
              "the query.", {"query": {"type": "string"}}, [])
     api.tool("fl_serum_state", cmd_serum_state, "Read the running Serum 2's complete patch (its VST3 state): overview of "
              "oscillator wavetables, mod slots and FX racks, or full JSON of the given sections "
-             "(e.g. ['Oscillator0','ModSlot0','FXRack0','LFO0','Env1']).",
-             {"channel": {"type": "integer"}, "sections": {"type": "array", "items": {"type": "string"}}},
+             "(e.g. ['Oscillator0','ModSlot0','FXRack0','LFO0','Env1']); controller=true adds the controller part "
+             "(macro names, preset info) that fl_serum_state_set's 'controller.' paths change.",
+             {"channel": {"type": "integer"}, "sections": {"type": "array", "items": {"type": "string"}},
+              "controller": {"type": "boolean"}},
              [])
     api.tool("fl_serum_state_set", cmd_serum_state_set, "Change anything in the running Serum 2 that is not a knob "
              "(wavetable path, mod matrix slots, FX rack chain, LFO shapes...) by dotted paths into "
